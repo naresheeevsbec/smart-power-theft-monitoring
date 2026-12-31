@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Dashboard | PowerGuard{% endblock %}{% block heading %}Dashboard overview{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><h1>Good day, {{ session.get('username') }} <span class="wave">✦</span></h1><p class="muted">Here’s what’s happening across your demo network.</p></div><a class="btn secondary" href="{{ url_for('monitoring') }}">View monitoring →</a></div>
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-top"><span>Total consumers</span><span class="stat-icon blue">♙</span></div><strong>{{ consumers }}</strong><small>Registered accounts</small></div>
+<div class="stat-card"><div class="stat-top"><span>Today's usage</span><span class="stat-icon cyan">ϟ</span></div><strong>{{ total }} <em>kWh</em></strong><small>Simulated consumer readings</small></div>
+<div class="stat-card"><div class="stat-top"><span>Open alerts</span><span class="stat-icon orange">⚑</span></div><strong>{{ alerts }}</strong><small>Require administrator review</small></div>
+</div>
+<div class="panel chart-panel"><div class="panel-head"><div><h3>Energy consumption</h3><p class="muted">Latest simulated readings</p></div><span class="tag">LIVE DEMO</span></div><canvas id="usageChart" height="95"></canvas></div>
+<div class="panel"><div class="panel-head"><div><h3>Recent detection alerts</h3><p class="muted">Latest flagged anomalies</p></div><a class="text-link" href="{{ url_for('alerts') }}">View all →</a></div>
+{% if recent_alerts %}<div class="table-wrap"><table><thead><tr><th>Consumer</th><th>Meter ID</th><th>Severity</th><th>Status</th><th>Detected</th></tr></thead><tbody>{% for a in recent_alerts %}<tr><td>{{ a.name }}</td><td>{{ a.meter_number }}</td><td><span class="pill high">{{ a.severity }}</span></td><td><span class="pill {{ 'open' if a.status=='Open' else 'reviewed' }}">{{ a.status }}</span></td><td>{{ a.created_at }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty">No alerts yet. Generate a simulation from Power Monitoring.</div>{% endif %}</div>
+<script>
+fetch("{{ url_for('chart_data') }}").then(r=>r.json()).then(d=>{new Chart(document.getElementById('usageChart'),{type:'line',data:{labels:d.labels,datasets:[{label:'Consumer usage (kWh)',data:d.usage,borderColor:'#46a6ff',backgroundColor:'rgba(70,166,255,.12)',fill:true,tension:.38,pointRadius:3}]},options:{plugins:{legend:{labels:{color:'#a9b7ca'}}},scales:{x:{ticks:{color:'#8292a8'},grid:{color:'#202c3d'}},y:{ticks:{color:'#8292a8'},grid:{color:'#202c3d'}}}}})});
+</script>
+{% endblock %}
